@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ui','nav_quiz') }} — {{ t('ui','app_name') }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl px-4 sm:px-6 py-10">
+  <header class="mb-8">
+    <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-white">{{ t('ui','nav_quiz') }}</h1>
+    <p class="mt-2 text-slate-400 max-w-2xl">Scam or genuine? Test yourself on situations people really face.</p>
+  </header>
+  <div class="card p-6 sm:p-8" id="quiz">
+    <p class="field-label" data-progress></p>
+    <p class="text-lg text-white leading-relaxed my-4" data-question></p>
+    <div class="flex gap-3" data-answers>
+      <button type="button" class="btn-danger" data-answer="true">🚨 Scam</button>
+      <button type="button" class="btn-ghost" data-answer="false">✅ Genuine</button>
+    </div>
+    <div class="hidden mt-5" data-feedback aria-live="polite"><p class="font-bold" data-mark></p><p class="text-slate-300 mt-1" data-why></p>
+      <button type="button" class="btn-primary mt-4" data-next>Next</button></div>
+    <div class="hidden" data-final><p class="font-display text-3xl font-extrabold text-white" data-score></p><p class="text-slate-300 mt-2" data-rank></p>
+      <button type="button" class="btn-primary mt-4" data-restart>Play again</button></div>
+  </div>
+  <script type="application/json" id="quiz-data">{{ questions|tojson }}</script>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ui','check_sms') }} — {{ t('ui','app_name') }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl px-4 sm:px-6 py-10">
+
+  <header class="mb-8">
+    <span class="section-eyebrow">
+      <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.2A8.5 8.5 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/>
+      </svg>
+      SMS analysis
+    </span>
+    <h1 class="mt-4 font-display text-3xl sm:text-4xl font-extrabold text-white">{{ t('ui','check_sms') }}</h1>
+    <p class="mt-2 text-slate-400 max-w-2xl">
+      Paste the message exactly as you received it. The text is analysed for phishing patterns, dangerous
+      links and pressure tactics — then explained in {{ lang_meta.get(lang,{}).get('native','your language') }}.
+    </p>
+  </header>
+
+  <form method="post" data-busy class="card p-6 sm:p-7 mb-6">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="message" class="field-label">{{ t('ui','paste_message') }}</label>
+    <textarea id="message" name="message" rows="6" maxlength="5000" required
+              class="field resize-y font-[15px] leading-relaxed"
+              placeholder="e.g. Dear customer, your KYC has expired. Your account will be blocked today. Update at http://...">{{ text or '' }}</textarea>
+
+    <div class="mt-2 flex items-center justify-between">
+      <p class="field-hint">Your message is analysed on this server and stored only in your own check history.</p>
+      <span data-counter-for="#message" class="mono text-[11px] text-slate-500 shrink-0 ml-3">0 / 5000</span>
+    </div>
+
+    <div class="mt-5 flex flex-wrap items-center gap-3">
+      <button type="submit" class="btn-primary" data-busy-label="{{ t('ui','analyzing') }}">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+        {{ t('ui','analyze') }}
+      </button>
+      <a href="{{ url_for('detect.sms') }}" class="btn-ghost text-xs">{{ t('ui','clear') }}</a>
+      <button type="button" data-readable-toggle class="btn-ghost text-xs ml-auto">
+        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg>
+        Larger text
+      </button>
+    </div>
+  </form>
+
+  {% if ai_enabled %}
+  <section class="card p-5 mb-6" data-screenshot data-endpoint="{{ url_for('ai.screenshot') }}" data-target="#message">
+    <p class="font-bold text-white text-sm">📷 Scan a screenshot instead</p>
+    <p class="field-hint mb-3">Google Gemini reads the text from the image. The image is sent to Google as it is, so crop out anything private. Check the text, then press Analyse.</p>
+    <input type="file" accept="image/png,image/jpeg,image/webp" class="field" aria-label="Screenshot">
+    <p class="field-hint" data-status aria-live="polite"></p>
+  </section>
+  {% endif %}
+
+  <!-- examples -->
+  <section class="mb-8">
+    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 mb-3">{{ t('ui','try_example') }}</p>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+      {% for ex in examples %}
+        <button type="button" data-fill-target="#message" data-fill-value="{{ ex.text }}"
+                class="card card-hover p-4 text-left group">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="h-1.5 w-1.5 rounded-full
+              {% if 'Genuine' in ex.label %}bg-emerald-400{% else %}bg-rose-400{% endif %}"></span>
+            <span class="text-[13px] font-bold text-white">{{ ex.label }}</span>
+          </div>
+          <p class="text-[12px] leading-relaxed text-slate-500 line-clamp-2">{{ ex.text|truncate(96) }}</p>
+        </button>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if result %}
+    {% include "partials/result.html" %}
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if result %}
+<script type="module">
+  import { mountGauge } from "{{ url_for('static', filename='js/gauge3d.js') }}";
+  mountGauge(document.getElementById('gauge-3d'));
+</script>
+{% endif %}
+{% endblock %}

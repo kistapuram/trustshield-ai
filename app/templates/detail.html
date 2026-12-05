@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Check #{{ det.id }} — {{ t('ui','app_name') }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-4xl px-4 sm:px-6 py-10">
+
+  <a href="{{ url_for('main.history') }}" class="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white mb-6 transition">
+    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+    {{ t('ui','history_title') }}
+  </a>
+
+  <div class="card risk-panel risk-{{ det.risk_band }} p-7 mb-5">
+    <div class="flex flex-wrap items-start justify-between gap-5">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="badge badge-{{ det.risk_band }}">{{ t('bands', det.risk_band, 'label') }}</span>
+          <span class="chip">{{ t('channels', det.channel, default=det.channel|upper) }}</span>
+          <span class="chip">{{ det.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+          {% if det.user_action %}
+            <span class="chip {% if det.user_action == 'blocked' %}text-emerald-300 border-emerald-400/25{% else %}text-amber-300 border-amber-400/25{% endif %}">
+              You {{ det.user_action }}
+            </span>
+          {% endif %}
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white">{{ det.verdict }}</h1>
+        <p class="mt-2 text-slate-300 leading-relaxed">{{ det.explanation }}</p>
+      </div>
+
+      <div class="shrink-0 text-center">
+        <p class="font-display text-5xl font-extrabold leading-none
+          {% if det.risk_band=='high' %}text-rose-300{% elif det.risk_band=='medium' %}text-amber-300{% else %}text-emerald-300{% endif %}">
+          {{ det.risk_score }}
+        </p>
+        <p class="mt-1 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">{{ t('ui','risk_score') }}</p>
+        <p class="mt-2 mono text-[11px] text-slate-500">{{ (det.confidence * 100)|round|int }}% {{ t('ui','confidence')|lower }}</p>
+      </div>
+    </div>
+
+    <div class="mt-4 flex flex-wrap gap-2 no-print" data-speak-lang="{{ det.language }}"
+         data-speak="{{ det.verdict }}. {{ det.explanation }}"
+         data-share="TrustShield AI warning: {{ det.verdict }} (risk {{ det.risk_score }}/100).">
+      <button type="button" class="btn-ghost text-xs" data-do="speak">🔊 {{ t('ui','listen') }}</button>
+      <button type="button" class="btn-ghost text-xs" data-do="share">📤 {{ t('ui','share') }}</button>
+      <button type="button" class="btn-ghost text-xs" data-do="print">🖨️ {{ t('ui','print') }}</button>
+    </div>
+
+    {% if det.input_preview %}
+      <div class="mt-5 rounded-xl border border-white/10 bg-black/25 px-4 py-3">
+        <p class="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500 mb-1.5">Analysed input</p>
+        <p class="mono text-[13px] leading-relaxed text-slate-300 break-words">{{ det.raw_input or det.input_preview }}</p>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if det.signals %}
+    <div class="card p-7 mb-5">
+      <h2 class="flex items-center gap-2 font-display font-bold text-white mb-4">
+        <svg class="h-4 w-4 text-guard-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+        {{ t('ui','why_title') }}
+      </h2>
+      <ul class="space-y-2">
+        {% for sig in det.signals %}
+          <li class="reason-item">
+            <span class="reason-rank {% if sig.weight >= 25 %}rank-high{% elif sig.weight >= 14 %}rank-medium{% else %}rank-low{% endif %}">{{ loop.index }}</span>
+            <p class="min-w-0 flex-1 text-[14px] leading-relaxed text-slate-200">{{ sig.text }}</p>
+            <span class="shrink-0 self-start mono text-[10px] text-slate-500 pt-1">+{{ sig.weight }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  {% set details = det.details %}
+  {% if details %}
+    <details class="card overflow-hidden mb-5">
+      <summary class="flex cursor-pointer items-center justify-between px-6 py-4 hover:bg-white/[0.03] transition">
+        <span class="text-sm font-semibold text-slate-300">{{ t('ui','details') }}</span>
+        <svg class="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <div class="px-6 pb-6 space-y-4">
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div class="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+            <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 mb-1.5">{{ t('ui','model_signal') }}</p>
+            <p class="font-display text-xl font-bold text-guard-300">
+              {% if details.ml_probability is not none %}{{ (details.ml_probability * 100)|round(1) }}%{% else %}n/a{% endif %}
+            </p>
+          </div>
+          <div class="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+            <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 mb-1.5">{{ t('ui','rule_signal') }}</p>
+            <p class="font-display text-xl font-bold text-violet2-400">{{ details.rule_score }}</p>
+          </div>
+        </div>
+
+        {% if details.attention %}
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 mb-3">{{ t('ui','attention_title') }}</p>
+            <div class="space-y-2.5">
+              {% for item in details.attention %}
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-[13px] text-slate-300">{{ item.label }}</span>
+                    <span class="mono text-[11px] text-slate-500">{{ (item.weight * 100)|round(1) }}%</span>
+                  </div>
+                  <div class="attn-track"><div class="attn-fill" data-width="{{ (item.weight * 100 * 4)|round|int }}"></div></div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        <pre class="overflow-x-auto rounded-xl border border-white/10 bg-black/35 p-4 mono text-[11px] leading-relaxed text-slate-400">{{ details|tojson_safe }}</pre>
+      </div>
+    </details>
+  {% endif %}
+
+  {% with ask_id = det.id %}{% include "partials/ask.html" %}{% endwith %}
+
+  <form method="post" action="{{ url_for('main.delete', det_id=det.id) }}"
+        onsubmit="return confirm('Delete this check permanently?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn-danger">{{ t('ui','delete') }}</button>
+  </form>
+</div>
+{% endblock %}

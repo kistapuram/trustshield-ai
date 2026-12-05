@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ui','nav_recovery') }} — {{ t('ui','app_name') }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl px-4 sm:px-6 py-10">
+  <header class="mb-8">
+    <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-white">{{ t('ui','nav_recovery') }}</h1>
+    <p class="mt-2 text-slate-400 max-w-2xl">Act fast: the first few hours matter most. This builds your complaint letters. Nothing you type here is saved.</p>
+  </header>
+  <ol class="card p-6 mb-6 space-y-3 text-slate-200 no-print">
+    <li><strong class="text-rose-300">1. Call 1930</strong> — the national cyber-crime helpline. <a class="btn-danger ml-2" href="tel:1930">Call now</a></li>
+    <li><strong>2. Call your bank</strong> using the number on your card or passbook. Ask them to block the account, card and UPI, and note the complaint number.</li>
+    <li><strong>3. File online</strong> at <a class="text-guard-300 underline" href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a>.</li>
+    <li><strong>4. Keep proof</strong>: screenshots, messages, transaction IDs, call logs. Do not delete the chat.</li>
+    <li><strong>5. Beware of "recovery agents"</strong> who ask for a fee or an OTP. That is a second scam.</li>
+  </ol>
+  <form method="post" class="card p-6 space-y-4 mb-6 no-print">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid sm:grid-cols-2 gap-4">
+      {% for key, label in [('name','Your name'),('amount','Amount lost (Rs.) *'),('when','Date and time'),('method','Payment method / app'),('utr','Transaction ID / UTR'),('bank','Bank and last 4 digits'),('payee',"Fraudster's UPI ID / account"),('contact',"Fraudster's phone / link")] %}
+        <label><span class="field-label">{{ label }}</span><input class="field" name="{{ key }}" maxlength="150" value="{{ form.get(key,'') }}" {% if key == 'amount' %}required inputmode="decimal"{% endif %}></label>
+      {% endfor %}
+    </div>
+    <label class="block"><span class="field-label">What happened? *</span><textarea class="field" name="what" rows="5" maxlength="1500" required>{{ form.get('what','') }}</textarea></label>
+    <button class="btn-primary" type="submit">Create my letters</button>
+  </form>
+  {% if drafts %}
+    {% for title, body in drafts %}
+      <section class="card p-6 mb-4">
+        <div class="flex items-center justify-between gap-3 mb-3"><h2 class="font-display font-bold text-white">{{ title }}</h2>
+          <button type="button" class="btn-ghost text-xs no-print" data-copy="{{ body }}">Copy</button></div>
+        <pre class="whitespace-pre-wrap break-words text-[13px] leading-relaxed text-slate-300 font-sans">{{ body }}</pre>
+      </section>
+    {% endfor %}
+    <div class="no-print" data-speak=""><button type="button" class="btn-ghost" data-do="print">🖨️ {{ t('ui','print') }}</button></div>
+  {% endif %}
+</div>
+{% endblock %}

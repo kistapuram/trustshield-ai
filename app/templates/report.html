@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ui','nav_report') }} — {{ t('ui','app_name') }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl px-4 sm:px-6 py-10">
+  <header class="mb-8">
+    <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-white">{{ t('ui','nav_report') }}</h1>
+    <p class="mt-2 text-slate-400 max-w-2xl">Warn others. A report affects scores only after a moderator approves it or {{ threshold }} different accounts report the same thing.</p>
+  </header>
+  {% if current_user.is_authenticated %}
+  <form method="post" data-busy class="card p-6 space-y-4 mb-8">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid sm:grid-cols-2 gap-4">
+      <label><span class="field-label">What are you reporting?</span>
+        <select class="field" name="kind">{% for k, v in kinds.items() %}<option value="{{ k }}" {% if form.kind == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+      <label><span class="field-label">Type of scam</span>
+        <select class="field" name="category">{% for c in categories %}<option {% if form.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+    </div>
+    <label class="block"><span class="field-label">UPI ID, link or mobile number</span>
+      <input class="field" name="value" maxlength="190" value="{{ form.value or '' }}" required></label>
+    <label class="block"><span class="field-label">What happened? (optional, no personal details)</span>
+      <textarea class="field" name="description" rows="3" maxlength="500">{{ form.description or '' }}</textarea></label>
+    <button class="btn-primary" type="submit">Submit report</button>
+  </form>
+  {% else %}
+    <div class="card p-6 mb-8"><p class="text-slate-300 mb-3">Sign in to submit a report. This stops people from flooding the list.</p>
+      <a class="btn-primary" href="{{ url_for('auth.login', next=url_for('tools.report')) }}">{{ t('ui','nav_login') }}</a></div>
+  {% endif %}
+  <h2 class="font-display font-bold text-white mb-3">Community-flagged</h2>
+  {% for row in flagged %}
+    <div class="card p-4 mb-2 flex flex-wrap items-center justify-between gap-3">
+      <div><p class="mono text-slate-200 break-all">{{ row.display }}</p><p class="field-hint">{{ row.label }} · {{ row.categories|join(', ') }}</p></div>
+      <span class="badge {% if row.verified %}badge-high{% else %}badge-medium{% endif %}">{{ 'Verified' if row.verified else row.reporters ~ ' reports' }}</span>
+    </div>
+  {% else %}
+    <p class="text-slate-500 text-sm">Nothing has reached the publication bar yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

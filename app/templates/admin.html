@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ui','nav_admin') }} — {{ t('ui','app_name') }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl px-4 sm:px-6 py-10">
+  <header class="mb-8">
+    <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-white">{{ t('ui','nav_admin') }}</h1>
+    <p class="mt-2 text-slate-400 max-w-2xl">Moderate community reports and review disputed verdicts.</p>
+  </header>
+  <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-8">
+    {% for label, value in stats.items() %}<div class="stat"><p class="stat-value">{{ value }}</p><p class="stat-label">{{ label }}</p></div>{% endfor %}
+  </div>
+  <h2 class="font-display font-bold text-white mb-3">Pending reports</h2>
+  {% for r in pending %}
+    <div class="card p-4 mb-2">
+      <p class="mono text-slate-200 break-all">{{ r.value }}</p>
+      <p class="field-hint">{{ r.kind }} · {{ r.category }} · by {{ r.reporter.email }} · {{ r.created_at|humantime }}</p>
+      {% if r.description %}<p class="text-sm text-slate-300 mt-1">{{ r.description }}</p>{% endif %}
+      <form method="post" action="{{ url_for('tools.moderate', report_id=r.id) }}" class="mt-3 flex gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn-primary text-xs" name="status" value="approved">Approve</button>
+        <button class="btn-ghost text-xs" name="status" value="rejected">Reject</button>
+      </form>
+    </div>
+  {% else %}<p class="text-slate-500 text-sm">No pending reports.</p>{% endfor %}
+  <h2 class="font-display font-bold text-white mt-8 mb-3">Disputed verdicts</h2>
+  {% for f in disputed %}
+    <div class="card p-4 mb-2"><p class="text-sm text-slate-300">{{ f.detection.channel|upper }} · score {{ f.detection.risk_score }} · {{ f.created_at|humantime }}</p>
+      {% if f.note %}<p class="field-hint">{{ f.note }}</p>{% endif %}</div>
+  {% else %}<p class="text-slate-500 text-sm">None yet.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{# One row in a detection list. Expects `det`. #}
+{% set icons = {
+  'sms': '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.2A8.5 8.5 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/>',
+  'qr':  '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/>',
+  'upi': '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'
+} %}
+
+<a href="{{ url_for('main.detail', det_id=det.id) }}"
+   class="group flex items-center gap-4 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3
+          transition hover:border-white/[0.16] hover:bg-white/[0.05]">
+
+  <!-- score badge -->
+  <div class="relative shrink-0 grid h-11 w-11 place-items-center rounded-xl border font-display font-extrabold text-[15px]
+    {% if det.risk_band == 'high' %}border-rose-400/30 bg-rose-400/10 text-rose-300
+    {% elif det.risk_band == 'medium' %}border-amber-400/30 bg-amber-400/10 text-amber-300
+    {% else %}border-emerald-400/30 bg-emerald-400/10 text-emerald-300{% endif %}">
+    {{ det.risk_score }}
+  </div>
+
+  <!-- body -->
+  <div class="min-w-0 flex-1">
+    <div class="flex items-center gap-2 mb-0.5">
+      <svg class="h-3.5 w-3.5 shrink-0 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        {{ icons.get(det.channel, '')|safe }}
+      </svg>
+      <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">{{ det.channel }}</span>
+      <span class="text-[11px] text-slate-600">·</span>
+      <span class="text-[11px] text-slate-500">{{ det.created_at|humantime }}</span>
+      {% if det.user_action %}
+        <span class="chip text-[9px] py-0 {% if det.user_action == 'blocked' %}text-emerald-300 border-emerald-400/25{% else %}text-amber-300 border-amber-400/25{% endif %}">
+          {{ det.user_action }}
+        </span>
+      {% endif %}
+    </div>
+    <p class="truncate text-[13.5px] font-semibold text-slate-200">{{ det.verdict }}</p>
+    <p class="truncate text-[12px] text-slate-500 mono">{{ det.input_preview }}</p>
+  </div>
+
+  <svg class="h-4 w-4 shrink-0 text-slate-600 transition group-hover:translate-x-0.5 group-hover:text-guard-400"
+       fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+</a>

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ui','nav_settings') }} — {{ t('ui','app_name') }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl px-4 sm:px-6 py-10">
+  <header class="mb-7">
+    <span class="section-eyebrow">Account</span>
+    <h1 class="mt-3 font-display text-3xl font-extrabold text-white">{{ t('ui','nav_settings') }}</h1>
+  </header>
+
+  <form method="post" data-busy class="card p-7 space-y-5">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div>
+      <label for="name" class="field-label">{{ t('ui','name') }}</label>
+      <input id="name" name="name" class="field" value="{{ current_user.name }}">
+    </div>
+    <div>
+      <label class="field-label">{{ t('ui','email') }}</label>
+      <input class="field opacity-60" value="{{ current_user.email }}" disabled>
+      <p class="field-hint">Your email cannot be changed.</p>
+    </div>
+    <div>
+      <label for="phone" class="field-label">{{ t('ui','phone') }}</label>
+      <input id="phone" name="phone" class="field" value="{{ current_user.phone or '' }}">
+    </div>
+    <div>
+      <label for="language" class="field-label">{{ t('ui','language') }}</label>
+      <select id="language" name="language" class="field">
+        {% for code, label in languages.items() %}
+          <option value="{{ code }}" {% if current_user.language == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="password" class="field-label">New password</label>
+      <input id="password" name="password" type="password" minlength="8" class="field"
+             autocomplete="new-password" placeholder="Leave blank to keep current">
+    </div>
+    <button type="submit" class="btn-primary" data-busy-label="Saving…">Save changes</button>
+  </form>
+
+  <div class="mt-5 card p-6">
+    <h2 class="font-display font-bold text-white mb-3">Your data</h2>
+    <p class="text-sm text-slate-400 mb-4">
+      Checks are stored only so you can review them later. Export or delete them any time.
+    </p>
+    <div class="flex flex-wrap gap-2">
+      <a href="{{ url_for('main.export_csv') }}" class="btn-ghost text-xs">{{ t('ui','export') }} CSV</a>
+      <a href="{{ url_for('main.history') }}" class="btn-ghost text-xs">{{ t('ui','nav_history') }}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

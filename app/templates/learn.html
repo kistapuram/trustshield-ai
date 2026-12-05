@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ui','nav_learn') }} — {{ t('ui','app_name') }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl px-4 sm:px-6 py-10">
+
+  <header class="mb-10 max-w-3xl">
+    <span class="section-eyebrow">Know the tricks</span>
+    <h1 class="mt-4 font-display text-3xl sm:text-4xl font-extrabold text-white">
+      The scams that empty accounts, and how to spot them
+    </h1>
+    <p class="mt-3 text-slate-400 leading-relaxed">
+      Fraudsters reuse a small number of scripts. Once you recognise the shape of each one, they stop working.
+      Here are the ones TrustShield sees most often in Indian digital payments.
+    </p>
+  </header>
+
+  <!-- the one rule -->
+  <div class="card p-7 mb-8 border-rose-400/25 bg-rose-500/[0.05]">
+    <div class="flex flex-col sm:flex-row gap-5 items-start">
+      <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-rose-400/15 border border-rose-400/30">
+        <svg class="h-6 w-6 text-rose-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="font-display text-xl font-extrabold text-white mb-2">If you remember only one thing</h2>
+        <p class="text-[15px] leading-relaxed text-slate-300">
+          Your <strong class="text-white">UPI PIN, OTP, CVV and password send money away or give access.</strong>
+          They are never needed to <em>receive</em> anything. Anyone asking for them "so the money can come to you"
+          is stealing from you — with no exceptions, whoever they claim to be.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- scam catalogue -->
+  <div class="grid md:grid-cols-2 gap-4 mb-10">
+    {% set scams = [
+      ('The collect-request trap', 'rose',
+       'You are selling something online. The "buyer" sends a UPI request and says approve it to receive payment.',
+       'Approving a collect request always debits you. Receiving money never needs your PIN — the sender pushes it to you.'),
+      ('KYC expiry panic', 'amber',
+       'An SMS says your KYC has expired and the account will be blocked today. A link asks you to "verify" immediately.',
+       'Banks give weeks of notice and ask you to visit a branch or the official app. They never send a KYC link by SMS.'),
+      ('The fake refund', 'amber',
+       'You are told a refund is approved, then asked to accept a request or enter your PIN to receive it.',
+       'Real refunds arrive on their own, back to the original payment method. You do nothing at all.'),
+      ('The QR sticker swap', 'rose',
+       'A shop QR has a scammer sticker pasted over it, or someone sends a QR "to receive" money.',
+       'Always read the payee name and amount on your app screen before confirming. Scanning never brings money in.'),
+      ('The wrong transfer', 'violet',
+       'Someone says they sent you money by mistake and pleads for it back. Often the "credit SMS" is fake.',
+       'Check your real bank balance in your banking app. If money truly arrived, let the bank reverse it.'),
+      ('The army officer buyer', 'violet',
+       'A "soldier being transferred" wants to buy your listed item urgently and sends a payment request.',
+       'The uniform and urgency are the scam. No genuine buyer needs you to approve a request to get paid.'),
+      ('The digital arrest', 'rose',
+       'A caller claims to be police or CBI, says a parcel of yours had drugs, and demands money to clear your name.',
+       'No police force arrests anyone by video call or asks for transfers. Hang up and call 1930.'),
+      ('Easy money offers', 'amber',
+       'Work-from-home jobs, guaranteed trading returns or a loan needing a small advance fee.',
+       'If a stranger promises returns for an upfront payment, the upfront payment is the entire product.')
+    ] %}
+
+    {% for title, colour, setup, tell in scams %}
+      <article class="card card-hover p-6 reveal" data-reveal-delay="{{ loop.index0 * 60 }}">
+        <div class="flex items-center gap-2.5 mb-3">
+          <span class="h-2 w-2 rounded-full
+            {% if colour=='rose' %}bg-rose-400{% elif colour=='amber' %}bg-amber-400{% else %}bg-violet-400{% endif %}"></span>
+          <h3 class="font-display font-bold text-white text-[16px]">{{ title }}</h3>
+        </div>
+        <p class="text-[13.5px] leading-relaxed text-slate-400 mb-3">{{ setup }}</p>
+        <div class="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-3.5 py-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-wide text-emerald-300 mb-1">How to beat it</p>
+          <p class="text-[13px] leading-relaxed text-emerald-100/85">{{ tell }}</p>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  <!-- if it already happened -->
+  <div class="card p-7 mb-8">
+    <h2 class="font-display text-xl font-extrabold text-white mb-4">If money has already gone</h2>
+    <p class="text-slate-400 mb-5 text-[15px]">
+      The first few hours matter most — funds can often be frozen before the fraudster withdraws them.
+    </p>
+    <ol class="space-y-3">
+      {% set steps = [
+        ('Call 1930 immediately', 'The national cyber-crime helpline. Reporting within the "golden hour" gives the best chance of recovering the money.'),
+        ('Report at cybercrime.gov.in', 'File the complaint online. Keep the acknowledgement number safe.'),
+        ('Tell your bank now', 'Ask them to freeze the beneficiary account and raise a chargeback. Use the number on your card or passbook, never one from the scam message.'),
+        ('Save everything', 'Screenshots, the message, the UPI ID, the transaction reference and the phone number. This is your evidence.'),
+        ('Do not pay a "recovery agent"', 'People who promise to get your money back for a fee are running the second half of the same scam.')
+      ] %}
+      {% for title, body in steps %}
+        <li class="flex gap-4">
+          <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-guard-400/12 border border-guard-400/25 mono text-[11px] font-bold text-guard-300">
+            {{ loop.index }}
+          </span>
+          <div>
+            <p class="font-semibold text-white text-[14.5px]">{{ title }}</p>
+            <p class="text-[13.5px] leading-relaxed text-slate-400">{{ body }}</p>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+    <div class="mt-6 flex flex-wrap gap-2">
+      <a href="tel:1930" class="btn-danger">Call 1930</a>
+      <a href="https://cybercrime.gov.in" target="_blank" rel="noopener" class="btn-ghost text-xs">cybercrime.gov.in ↗</a>
+    </div>
+  </div>
+
+  <div class="text-center">
+    <p class="text-slate-400 mb-4">Not sure about a message sitting in your inbox right now?</p>
+    <a href="{{ url_for('detect.sms') }}" class="btn-primary">{{ t('ui','hero_cta') }}</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ui','check_upi') }} — {{ t('ui','app_name') }}{% endblock %}
+
+{% macro yesno(name, label, hint, checked=false) %}
+  <div class="flex items-start justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
+    <div class="min-w-0">
+      <p class="text-[13.5px] font-semibold text-slate-200">{{ label }}</p>
+      {% if hint %}<p class="field-hint">{{ hint }}</p>{% endif %}
+    </div>
+    <div class="seg shrink-0">
+      <input type="radio" id="{{ name }}-no" name="{{ name }}" value="no" {% if not checked %}checked{% endif %}>
+      <label for="{{ name }}-no">No</label>
+      <input type="radio" id="{{ name }}-yes" name="{{ name }}" value="yes" {% if checked %}checked{% endif %}>
+      <label for="{{ name }}-yes">Yes</label>
+    </div>
+  </div>
+{% endmacro %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl px-4 sm:px-6 py-10">
+
+  <header class="mb-8">
+    <span class="section-eyebrow">
+      <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      UPI analysis
+    </span>
+    <h1 class="mt-4 font-display text-3xl sm:text-4xl font-extrabold text-white">{{ t('ui','check_upi') }}</h1>
+    <p class="mt-2 text-slate-400 max-w-2xl">
+      Tell us about the payment you are about to make or the request you just received. A contrastive-attention
+      neural network scores it, and shows you which factors drove the result.
+    </p>
+  </header>
+
+  <form method="post" data-busy class="card p-6 sm:p-7 mb-6 space-y-6">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <!-- who & how much -->
+    <div>
+      <h2 class="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 mb-3">The payment</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label for="payee_vpa" class="field-label">Payee UPI ID</label>
+          <input id="payee_vpa" name="payee_vpa" class="field mono text-[13px]"
+                 placeholder="someone@ybl" value="{{ form.get('payee_vpa','') }}">
+          <p class="field-hint">The ID money would go to, e.g. <span class="mono">name@okhdfcbank</span></p>
+        </div>
+        <div>
+          <label for="amount" class="field-label">Amount (₹)</label>
+          <input id="amount" name="amount" type="number" min="0" step="1" class="field"
+                 placeholder="4999" value="{{ form.get('amount','') }}">
+        </div>
+        <div>
+          <label for="payee_name" class="field-label">Name shown on screen</label>
+          <input id="payee_name" name="payee_name" class="field"
+                 placeholder="Amazon Refund" value="{{ form.get('payee_name','') }}">
+          <p class="field-hint">We compare it against the UPI ID to spot impersonation.</p>
+        </div>
+        <div>
+          <label for="note" class="field-label">Message or payment note</label>
+          <input id="note" name="note" class="field"
+                 placeholder="urgent refund, accept quickly" value="{{ form.get('note','') }}">
+        </div>
+      </div>
+    </div>
+
+    <div class="divider-glow"></div>
+
+    <!-- direction -->
+    <div>
+      <h2 class="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 mb-3">Which way is the money going?</h2>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <label class="relative flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition
+                      has-[:checked]:border-guard-400/50 has-[:checked]:bg-guard-400/[0.07] border-white/10 bg-white/[0.02]">
+          <input type="radio" name="request_type" value="pay" class="mt-1 accent-cyan-400"
+                 {% if form.get('request_type','pay') != 'collect' %}checked{% endif %}>
+          <div>
+            <p class="text-[13.5px] font-semibold text-slate-200">I am sending money</p>
+            <p class="field-hint">A normal payment you started yourself.</p>
+          </div>
+        </label>
+        <label class="relative flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition
+                      has-[:checked]:border-rose-400/50 has-[:checked]:bg-rose-400/[0.07] border-white/10 bg-white/[0.02]">
+          <input type="radio" name="request_type" value="collect" class="mt-1 accent-rose-400"
+                 {% if form.get('request_type') == 'collect' %}checked{% endif %}>
+          <div>
+            <p class="text-[13.5px] font-semibold text-slate-200">Someone sent me a request</p>
+            <p class="field-hint">A "collect" request waiting in your UPI app for approval.</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="mt-3 grid sm:grid-cols-2 gap-3">
+        <label class="relative flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-4
+                      transition has-[:checked]:border-guard-400/50 has-[:checked]:bg-guard-400/[0.07]">
+          <input type="radio" name="initiated_by" value="me" class="mt-1 accent-cyan-400"
+                 {% if form.get('initiated_by','me') != 'them' %}checked{% endif %}>
+          <div>
+            <p class="text-[13.5px] font-semibold text-slate-200">I started this</p>
+            <p class="field-hint">You decided to pay, on your own.</p>
+          </div>
+        </label>
+        <label class="relative flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-4
+                      transition has-[:checked]:border-amber-400/50 has-[:checked]:bg-amber-400/[0.07]">
+          <input type="radio" name="initiated_by" value="them" class="mt-1 accent-amber-400"
+                 {% if form.get('initiated_by') == 'them' %}checked{% endif %}>
+          <div>
+            <p class="text-[13.5px] font-semibold text-slate-200">They contacted me first</p>
+            <p class="field-hint">A call, SMS or message led to this payment.</p>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div class="divider-glow"></div>
+
+    <!-- context -->
+    <div>
+      <h2 class="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 mb-3">A little context</h2>
+      <div class="grid sm:grid-cols-2 gap-3">
+        {{ yesno('first_time', 'First time paying this ID?', 'You have never sent money here before.', form.get('first_time') == 'yes' or not form) }}
+        {{ yesno('in_contacts', 'Is this person in your contacts?', 'Someone you actually know.', form.get('in_contacts') == 'yes') }}
+        {{ yesno('new_device', 'Using a new phone or SIM?', 'Changed device recently.', form.get('new_device') == 'yes') }}
+        {{ yesno('unusual_location', 'Paying from an unusual place?', 'Travelling or a new city.', form.get('unusual_location') == 'yes') }}
+      </div>
+
+      <div class="mt-3 grid sm:grid-cols-3 gap-4">
+        <div>
+          <label for="txn_count_24h" class="field-label">Transfers in last 24h</label>
+          <input id="txn_count_24h" name="txn_count_24h" type="number" min="0" class="field"
+                 placeholder="0" value="{{ form.get('txn_count_24h','') }}">
+        </div>
+        <div>
+          <label for="failed_attempts_24h" class="field-label">Failed attempts</label>
+          <input id="failed_attempts_24h" name="failed_attempts_24h" type="number" min="0" class="field"
+                 placeholder="0" value="{{ form.get('failed_attempts_24h','') }}">
+        </div>
+        <div>
+          <label for="beneficiary_reports" class="field-label">Known reports on this ID</label>
+          <input id="beneficiary_reports" name="beneficiary_reports" type="number" min="0" class="field"
+                 placeholder="0" value="{{ form.get('beneficiary_reports','') }}">
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 pt-1">
+      <button type="submit" class="btn-primary" data-busy-label="{{ t('ui','analyzing') }}">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+        {{ t('ui','analyze') }}
+      </button>
+      <a href="{{ url_for('detect.upi') }}" class="btn-ghost text-xs">{{ t('ui','clear') }}</a>
+    </div>
+  </form>
+
+  {% if result %}
+    {% include "partials/result.html" %}
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if result %}
+<script type="module">
+  import { mountGauge } from "{{ url_for('static', filename='js/gauge3d.js') }}";
+  mountGauge(document.getElementById('gauge-3d'));
+</script>
+{% endif %}
+{% endblock %}

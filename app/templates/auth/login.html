@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ui','login_title') }} — {{ t('ui','app_name') }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-md px-4 py-16">
+  <div class="card p-8">
+    <div class="mb-7 text-center">
+      <div class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl border border-guard-400/25 bg-guard-400/10">
+        <svg class="h-7 w-7 text-guard-300" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+          <path d="M12 2 4 5.5v6.8c0 5.2 3.4 8.6 8 9.7 4.6-1.1 8-4.5 8-9.7V5.5L12 2Z"/><path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <h1 class="font-display text-2xl font-extrabold text-white">{{ t('ui','login_title') }}</h1>
+      <p class="mt-1.5 text-sm text-slate-400">Sign in to keep your check history.</p>
+    </div>
+
+    <form method="post" data-busy class="space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div>
+        <label for="email" class="field-label">{{ t('ui','email') }}</label>
+        <input id="email" name="email" type="email" required autocomplete="email"
+               class="field" value="{{ form.get('email','') }}" placeholder="you@example.com">
+      </div>
+      <div>
+        <label for="password" class="field-label">{{ t('ui','password') }}</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password"
+               class="field" placeholder="••••••••">
+      </div>
+      <label class="flex items-center gap-2 text-[13px] text-slate-400">
+        <input type="checkbox" name="remember" class="accent-cyan-400" checked> Keep me signed in
+      </label>
+      <button type="submit" class="btn-primary w-full" data-busy-label="Signing in…">{{ t('ui','submit') }}</button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-slate-400">
+      {{ t('ui','no_account') }}
+      <a href="{{ url_for('auth.register') }}" class="font-semibold text-guard-300 hover:underline">{{ t('ui','nav_register') }}</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ui','nav_lookup') }} — {{ t('ui','app_name') }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl px-4 sm:px-6 py-10">
+  <header class="mb-8">
+    <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-white">{{ t('ui','nav_lookup') }}</h1>
+    <p class="mt-2 text-slate-400 max-w-2xl">Check a UPI ID, website or mobile number before you pay or reply.</p>
+  </header>
+  <form method="get" class="card p-6 flex flex-col sm:flex-row gap-3 mb-6">
+    <input class="field" name="q" value="{{ query }}" maxlength="190" required placeholder="name@bank, example.com or 9876543210" aria-label="Value to look up">
+    <button class="btn-primary" type="submit">Look up</button>
+  </form>
+  {% if info %}
+    <div class="card p-6 space-y-4">
+      <p class="chip">{{ kinds[info.kind] }}</p>
+      <p class="mono text-lg text-white break-all">{{ info.value }}</p>
+      {% if info.curated %}
+        <p class="badge badge-high">On the known-fraud list</p>
+        <p class="text-slate-300">{{ info.curated.reason }}</p>
+      {% elif info.active %}
+        <p class="badge badge-high">Reported as a scam</p>
+        <p class="text-slate-300">{{ info.reporters }} user report(s){% if info.verified %}, verified by a moderator{% endif %}: {{ info.categories|join(', ') }}.</p>
+      {% elif info.reporters %}
+        <p class="badge badge-medium">{{ info.reporters }} unverified report(s)</p>
+        <p class="text-slate-300">Not enough to confirm yet. Stay careful.</p>
+      {% else %}
+        <p class="text-slate-300">No reports in TrustShield. <strong>That does not prove it is safe</strong> — new scam accounts appear every day.</p>
+      {% endif %}
+      {% if heuristic %}
+        <div class="border-t border-white/10 pt-4">
+          <p class="field-label">Pattern analysis: {{ heuristic.score }}/100</p>
+          {% if heuristic.official %}<p class="text-emerald-300 text-sm">Recognised official website.</p>{% endif %}
+          <ul class="list-disc pl-5 text-sm text-slate-400">{% for n in heuristic.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+        </div>
+      {% endif %}
+      <a class="btn-danger" href="{{ url_for('tools.report', value=info.value) }}">{{ t('ui','nav_report') }}</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

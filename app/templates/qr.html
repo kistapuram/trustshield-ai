@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ui','check_qr') }} — {{ t('ui','app_name') }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl px-4 sm:px-6 py-10">
+
+  <header class="mb-8">
+    <span class="section-eyebrow">
+      <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      QR analysis
+    </span>
+    <h1 class="mt-4 font-display text-3xl sm:text-4xl font-extrabold text-white">{{ t('ui','check_qr') }}</h1>
+    <p class="mt-2 text-slate-400 max-w-2xl">
+      A sticker pasted over a shop's real code is the most common QR fraud in India. Upload a photo of the code
+      and we decode it — showing who really gets paid, how much, and whether a hidden website is involved.
+    </p>
+  </header>
+
+  <form method="post" enctype="multipart/form-data" data-busy class="card p-6 sm:p-7 mb-6">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <!-- live camera scanner -->
+    <div id="qr-scanner" data-scanner-target="#payload"
+         class="mb-6 rounded-2xl border border-guard-400/25 bg-guard-400/[0.05] p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-guard-400/30 bg-guard-400/10">
+            <svg class="h-5 w-5 text-guard-300" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+              <path d="M3 9V7a2 2 0 0 1 2-2h2M17 5h2a2 2 0 0 1 2 2v2M21 15v2a2 2 0 0 1-2 2h-2M7 19H5a2 2 0 0 1-2-2v-2"/>
+              <circle cx="12" cy="12" r="3.2"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-[14px] font-bold text-white">Scan with your camera</p>
+            <p class="text-[12px] text-slate-400">Point your phone at the code — nothing is sent until it is read.</p>
+          </div>
+        </div>
+        <button type="button" data-scanner-start class="btn-primary text-xs py-2 px-4">Open camera</button>
+        <button type="button" data-scanner-stop class="btn-ghost text-xs py-2 px-4 hidden">Stop camera</button>
+      </div>
+
+      <div data-scanner-stage class="hidden mt-4">
+        <div class="relative mx-auto max-w-sm overflow-hidden rounded-2xl border border-white/15 bg-black">
+          <video data-scanner-video muted playsinline class="w-full aspect-square object-cover"></video>
+          <!-- framing guide -->
+          <div class="pointer-events-none absolute inset-0 grid place-items-center">
+            <div class="relative h-[62%] w-[62%]">
+              {% for pos in ['top-0 left-0 border-t-2 border-l-2 rounded-tl-xl',
+                             'top-0 right-0 border-t-2 border-r-2 rounded-tr-xl',
+                             'bottom-0 left-0 border-b-2 border-l-2 rounded-bl-xl',
+                             'bottom-0 right-0 border-b-2 border-r-2 rounded-br-xl'] %}
+                <span class="absolute h-8 w-8 border-guard-300 {{ pos }}"></span>
+              {% endfor %}
+              <div class="scanline"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p data-scanner-status class="mt-2 text-[12px] text-slate-400"></p>
+    </div>
+
+    <div class="divider-glow mb-6"></div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+
+      <!-- upload -->
+      <div>
+        <label class="field-label">{{ t('ui','upload_qr') }}</label>
+        <div class="dropzone" data-dropzone>
+          <input type="file" name="image" accept="image/png,image/jpeg,image/gif,image/bmp,image/webp" class="hidden">
+          <div data-placeholder>
+            <div class="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl border border-guard-400/25 bg-guard-400/10">
+              <svg class="h-7 w-7 text-guard-300" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M20 16v2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-2"/>
+              </svg>
+            </div>
+            <p class="text-sm font-semibold text-slate-300">{{ t('ui','drop_hint') }}</p>
+            <p class="field-hint">PNG, JPG, GIF, BMP or WEBP · up to 8 MB</p>
+          </div>
+          <div data-preview class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- paste -->
+      <div>
+        <label for="payload" class="field-label">{{ t('ui','or_paste_payload') }}</label>
+        <textarea id="payload" name="payload" rows="5" class="field resize-y mono text-[13px]"
+                  placeholder="upi://pay?pa=someone@ybl&pn=Name&am=4999&cu=INR">{{ payload or '' }}</textarea>
+        <p class="field-hint">
+          If your payment app can show the code's raw text, paste it here. Works for UPI links, websites and plain text.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <button type="submit" class="btn-primary" data-busy-label="{{ t('ui','analyzing') }}">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+        {{ t('ui','analyze') }}
+      </button>
+      <a href="{{ url_for('detect.qr') }}" class="btn-ghost text-xs">{{ t('ui','clear') }}</a>
+    </div>
+  </form>
+
+  <!-- examples -->
+  <section class="mb-8">
+    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 mb-3">{{ t('ui','try_example') }}</p>
+    <div class="grid sm:grid-cols-2 gap-2.5">
+      {% for ex in examples %}
+        <button type="button" data-fill-target="#payload" data-fill-value="{{ ex.text }}"
+                class="card card-hover p-4 text-left">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="h-1.5 w-1.5 rounded-full {% if 'Genuine' in ex.label %}bg-emerald-400{% else %}bg-rose-400{% endif %}"></span>
+            <span class="text-[13px] font-bold text-white">{{ ex.label }}</span>
+          </div>
+          <p class="mono text-[11px] leading-relaxed text-slate-500 break-all">{{ ex.text|truncate(88) }}</p>
+        </button>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if result %}
+    {% include "partials/result.html" %}
+  {% endif %}
+
+  <!-- QR safety note -->
+  <aside class="mt-6 card p-6 border-amber-400/20">
+    <h3 class="flex items-center gap-2 font-display font-bold text-amber-200 mb-2">
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+      The golden rule of QR codes
+    </h3>
+    <p class="text-sm leading-relaxed text-slate-400">
+      Scanning a QR code <strong class="text-white">never</strong> brings money into your account. If anyone tells you to
+      scan a code or enter your UPI PIN "to receive" a refund, a prize or a sale payment, it is a fraud —
+      every single time. Your PIN is only ever needed to send money away.
+    </p>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module">
+  import { mountScanner } from "{{ url_for('static', filename='js/scanner.js') }}";
+  mountScanner(document.getElementById('qr-scanner'));
+  {% if result %}
+  const { mountGauge } = await import("{{ url_for('static', filename='js/gauge3d.js') }}");
+  mountGauge(document.getElementById('gauge-3d'));
+  {% endif %}
+</script>
+{% endblock %}

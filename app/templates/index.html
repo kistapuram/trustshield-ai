@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ui','app_name') }} — {{ t('ui','tagline') }}{% endblock %}
+
+{% block content %}
+<!-- ══════════════════ HERO ══════════════════ -->
+<section class="relative overflow-hidden">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 pt-14 pb-16 lg:pt-20 lg:pb-24">
+    <div class="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+
+      <div class="reveal">
+        <span class="section-eyebrow">
+          <span class="relative flex h-1.5 w-1.5">
+            <span class="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-guard-400"></span>
+            <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-guard-400"></span>
+          </span>
+          UPI · SMS · QR
+        </span>
+
+        <h1 class="mt-5 font-display text-[2.6rem] sm:text-6xl lg:text-[4.1rem] font-extrabold leading-[1.03] tracking-tight text-white">
+          {{ t('ui','hero_title') }}
+        </h1>
+
+        <p class="mt-5 max-w-xl text-lg leading-relaxed text-slate-400">
+          {{ t('ui','hero_subtitle') }}
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="{{ url_for('detect.sms') }}" class="btn-primary">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.2A8.5 8.5 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/>
+            </svg>
+            {{ t('ui','hero_cta') }}
+          </a>
+          <a href="#how" class="btn-ghost">{{ t('ui','hero_secondary') }}</a>
+        </div>
+
+        <!-- live counters -->
+        <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <div>
+            <p class="font-display text-2xl font-extrabold text-white" data-count="{{ total_checks }}">0</p>
+            <p class="text-xs text-slate-500 mt-0.5">checks run</p>
+          </div>
+          <div class="h-8 w-px bg-white/10"></div>
+          <div>
+            <p class="font-display text-2xl font-extrabold text-rose-300" data-count="{{ threats_found }}">0</p>
+            <p class="text-xs text-slate-500 mt-0.5">threats flagged</p>
+          </div>
+          <div class="h-8 w-px bg-white/10"></div>
+          <div>
+            <p class="font-display text-2xl font-extrabold text-guard-300">3</p>
+            <p class="text-xs text-slate-500 mt-0.5">languages</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D guardian scene -->
+      <div class="relative reveal" data-reveal-delay="120">
+        <div id="hero-shield" class="relative mx-auto aspect-square w-full max-w-[520px]"></div>
+        <div class="pointer-events-none absolute inset-0 -z-10 rounded-full bg-guard-500/10 blur-[80px]"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ CHANNELS ══════════════════ -->
+<section class="mx-auto max-w-7xl px-4 sm:px-6 py-12">
+  <div class="text-center mb-10 reveal">
+    <span class="section-eyebrow">Three ways to check</span>
+    <h2 class="mt-4 font-display text-3xl sm:text-4xl font-extrabold text-white">One guardian, every channel</h2>
+    <p class="mt-3 max-w-2xl mx-auto text-slate-400">
+      Most tools watch a single kind of fraud. TrustShield brings message, code and payment analysis together,
+      then explains the result the same way in every language.
+    </p>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-5">
+    {% set channels = [
+      ('detect.sms', 'SMS &amp; phishing text', 'Paste any suspicious message. Natural-language analysis finds fake payment alerts, phishing links, KYC panic and reward bait.', 'emerald',
+       '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.2A8.5 8.5 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/>'),
+      ('detect.qr', 'QR code security', 'Upload a photo of the code. We decode it, inspect the payee, the locked amount and any hidden website before you scan it for real.', 'amber',
+       '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/>'),
+      ('detect.upi', 'UPI payment request', 'Describe the payment. Our AI model scores it against known fraud patterns and shows which factors mattered.', 'violet',
+       '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>')
+    ] %}
+
+    {% for endpoint, title, body, colour, icon in channels %}
+      <a href="{{ url_for(endpoint) }}" class="card card-hover tilt p-6 group reveal" data-reveal-delay="{{ loop.index0 * 90 }}">
+        <div class="tilt-inner">
+          <div class="mb-4 grid h-12 w-12 place-items-center rounded-xl border
+            {% if colour=='emerald' %}border-emerald-400/25 bg-emerald-400/10 text-emerald-300
+            {% elif colour=='amber' %}border-amber-400/25 bg-amber-400/10 text-amber-300
+            {% else %}border-violet-400/25 bg-violet-400/10 text-violet-300{% endif %}">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">{{ icon|safe }}</svg>
+          </div>
+          <h3 class="font-display text-lg font-bold text-white mb-2">{{ title|safe }}</h3>
+          <p class="text-sm leading-relaxed text-slate-400">{{ body }}</p>
+          <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-guard-300 group-hover:gap-2.5 transition-all">
+            Run a check
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ══════════════════ HOW IT WORKS ══════════════════ -->
+<section id="how" class="mx-auto max-w-7xl px-4 sm:px-6 py-16 scroll-mt-20">
+  <div class="text-center mb-12 reveal">
+    <span class="section-eyebrow">Pre-payment protection</span>
+    <h2 class="mt-4 font-display text-3xl sm:text-4xl font-extrabold text-white">
+      From input to <span class="gradient-text">informed decision</span>
+    </h2>
+  </div>
+
+  <div class="relative">
+    <div class="hidden lg:block absolute top-[38px] left-[8%] right-[8%] h-px bg-gradient-to-r from-transparent via-guard-400/40 to-transparent"></div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-5">
+      {% set steps = [
+        ('01','You share it','Paste the SMS, upload the QR, or describe the UPI request. Nothing leaves your device except what you choose to check.'),
+        ('02','AI analyses','NLP reads the text, the decoder opens the QR, and the neural model scores the transaction features.'),
+        ('03','Risk is scored','Model evidence and fraud-pattern rules are fused into one Fraud Risk Score between 0 and 100.'),
+        ('04','Reasons explained','You see exactly which patterns triggered the score — ranked, in plain words, in your language.'),
+        ('05','You decide','TrustShield never moves money. The final choice is always yours, now made with the facts.')
+      ] %}
+      {% for num, title, body in steps %}
+        <div class="relative reveal" data-reveal-delay="{{ loop.index0 * 80 }}">
+          <div class="card p-5 h-full">
+            <div class="mb-3 grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-guard-400/20 to-violet-500/20 border border-guard-400/25">
+              <span class="mono text-sm font-bold text-guard-300">{{ num }}</span>
+            </div>
+            <h3 class="font-display font-bold text-white text-[15px] mb-1.5">{{ title }}</h3>
+            <p class="text-[13px] leading-relaxed text-slate-400">{{ body }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ RISK BANDS ══════════════════ -->
+<section class="mx-auto max-w-7xl px-4 sm:px-6 py-12">
+  <div class="card p-8 sm:p-10 reveal">
+    <div class="grid lg:grid-cols-[1fr,1.25fr] gap-10 items-center">
+      <div>
+        <span class="section-eyebrow">The score</span>
+        <h2 class="mt-4 font-display text-3xl font-extrabold text-white">A number you can act on</h2>
+        <p class="mt-3 text-slate-400 leading-relaxed">
+          Every check returns a single Fraud Risk Score from 0 to 100, placed in one of three bands.
+          A score is never shown without the reasons behind it.
+        </p>
+        <div class="mt-6 h-3 rounded-full overflow-hidden flex">
+          <div class="w-[31%] bg-gradient-to-r from-emerald-500 to-emerald-400"></div>
+          <div class="w-[30%] bg-gradient-to-r from-amber-500 to-amber-400"></div>
+          <div class="w-[39%] bg-gradient-to-r from-rose-500 to-rose-400"></div>
+        </div>
+        <div class="mt-2 flex justify-between text-[11px] mono text-slate-500">
+          <span>0</span><span>30</span><span>60</span><span>100</span>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        {% set bands = [('low','0 – 30'),('medium','31 – 60'),('high','61 – 100')] %}
+        {% for key, range_label in bands %}
+          <div class="flex items-start gap-4 rounded-2xl border p-5
+            {% if key=='low' %}border-emerald-400/25 bg-emerald-400/[0.05]
+            {% elif key=='medium' %}border-amber-400/25 bg-amber-400/[0.05]
+            {% else %}border-rose-400/25 bg-rose-400/[0.05]{% endif %}">
+            <span class="badge badge-{{ key }} shrink-0 mt-0.5">{{ t('bands',key,'label') }}</span>
+            <div class="min-w-0">
+              <p class="mono text-xs text-slate-500 mb-1">{{ range_label }}</p>
+              <p class="font-semibold text-white text-[15px] mb-1">{{ t('bands',key,'verdict') }}</p>
+              <p class="text-[13px] leading-relaxed text-slate-400">{{ t('bands',key,'summary') }}</p>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ BOUNDARY ══════════════════ -->
+<section class="mx-auto max-w-7xl px-4 sm:px-6 py-12">
+  <div class="card p-8 sm:p-10 border-guard-400/20 reveal">
+    <div class="flex flex-col sm:flex-row gap-6 items-start">
+      <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-guard-400/10 border border-guard-400/25">
+        <svg class="h-7 w-7 text-guard-300" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+          <path d="M12 2 4 5.5v6.8c0 5.2 3.4 8.6 8 9.7 4.6-1.1 8-4.5 8-9.7V5.5L12 2Z"/><path d="M12 8v4M12 16h.01"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h2 class="font-display text-2xl font-extrabold text-white mb-2">{{ t('ui','boundary_title') }}</h2>
+        <p class="text-slate-400 leading-relaxed max-w-3xl">{{ t('ui','boundary_body') }}</p>
+        <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {% for item in ['Never transfers money','Never holds your balance','Never connects to your bank','Never auto-approves a payment'] %}
+            <div class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5">
+              <svg class="h-4 w-4 shrink-0 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              <span class="text-[13px] text-slate-300">{{ item }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ CTA ══════════════════ -->
+<section class="mx-auto max-w-7xl px-4 sm:px-6 py-16">
+  <div class="relative overflow-hidden rounded-3xl border border-guard-400/25 p-10 sm:p-14 text-center reveal
+              bg-gradient-to-br from-guard-500/10 via-violet-500/[0.07] to-transparent">
+    <div class="scanline"></div>
+    <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white">Check it before you pay it.</h2>
+    <p class="mt-3 max-w-xl mx-auto text-slate-400">
+      Ten seconds of checking is cheaper than a lost salary. Create a free account to start.
+    </p>
+    <div class="mt-7 flex flex-wrap justify-center gap-3">
+      <a href="{{ url_for('detect.sms') }}" class="btn-primary">{{ t('ui','check_sms') }}</a>
+      <a href="{{ url_for('detect.qr') }}" class="btn-ghost">{{ t('ui','check_qr') }}</a>
+      <a href="{{ url_for('detect.upi') }}" class="btn-ghost">{{ t('ui','check_upi') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="module">
+  import { mountShield } from "{{ url_for('static', filename='js/shield3d.js') }}";
+  mountShield(document.getElementById('hero-shield'));
+</script>
+{% endblock %}

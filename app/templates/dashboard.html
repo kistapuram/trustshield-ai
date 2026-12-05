@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ui','dash_title') }} — {{ t('ui','app_name') }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 sm:px-6 py-10">
+
+  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <span class="section-eyebrow">Overview</span>
+      <h1 class="mt-3 font-display text-3xl sm:text-4xl font-extrabold text-white">
+        {% if current_user.is_authenticated %}
+          Hello, {{ current_user.name.split()[0] }}
+        {% else %}
+          {{ t('ui','dash_title') }}
+        {% endif %}
+      </h1>
+      <p class="mt-1.5 text-slate-400">
+        {% if stats.total %}
+          You have run {{ stats.total }} check{{ '' if stats.total == 1 else 's' }}, and
+          <span class="text-rose-300 font-semibold">{{ stats.threats }}</span> needed caution.
+        {% else %}
+          Your protection summary will appear here once you run your first check.
+        {% endif %}
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="{{ url_for('detect.sms') }}" class="btn-primary text-xs py-2.5 px-4">New check</a>
+      {% if stats.total %}
+        <a href="{{ url_for('main.export_csv') }}" class="btn-ghost text-xs py-2.5 px-4">{{ t('ui','export') }}</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- stat tiles -->
+  <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-8">
+    {% set tiles = [
+      (t('ui','dash_total'), stats.total, 'text-white', 'from-slate-400/15'),
+      (t('ui','dash_high'), stats.high, 'text-rose-300', 'from-rose-400/15'),
+      (t('ui','dash_medium'), stats.medium, 'text-amber-300', 'from-amber-400/15'),
+      (t('ui','dash_low'), stats.low, 'text-emerald-300', 'from-emerald-400/15'),
+      (t('ui','dash_threats'), stats.threats, 'text-violet-300', 'from-violet-400/15')
+    ] %}
+    {% for label, value, colour, grad in tiles %}
+      <div class="stat bg-gradient-to-br {{ grad }} to-transparent">
+        <p class="stat-value {{ colour }}" data-count="{{ value }}">0</p>
+        <p class="stat-label">{{ label }}</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-5">
+
+    <!-- trend chart -->
+    <div class="lg:col-span-2 card p-6">
+      <h2 class="font-display font-bold text-white mb-1">{{ t('ui','dash_trend') }}</h2>
+      <p class="text-xs text-slate-500 mb-5">Average Fraud Risk Score per day, last 14 days</p>
+
+      {% set maxcount = stats.trend.values()|map(attribute='count')|max or 1 %}
+      <div class="flex items-end justify-between gap-1 h-44">
+        {% for day, row in stats.trend.items() %}
+          <div class="group relative flex-1 flex flex-col items-center justify-end h-full">
+            {% if row.count %}
+              <div class="relative w-full max-w-[26px] rounded-t-md transition-all duration-500 hover:brightness-125
+                   {% if row.avg_risk >= 61 %}bg-gradient-to-t from-rose-500/70 to-rose-400
+                   {% elif row.avg_risk >= 31 %}bg-gradient-to-t from-amber-500/70 to-amber-400
+                   {% else %}bg-gradient-to-t from-emerald-500/70 to-emerald-400{% endif %}"
+                   style="height: {{ [row.avg_risk, 4]|max }}%">
+              </div>
+              <div class="pointer-events-none absolute bottom-full mb-2 hidden group-hover:block z-10 whitespace-nowrap
+                          rounded-lg border border-white/15 bg-ink-950/95 px-2.5 py-1.5 text-[11px] shadow-xl">
+                <span class="font-bold text-white">{{ row.avg_risk }}</span>
+                <span class="text-slate-400"> avg · {{ row.count }} check{{ '' if row.count == 1 else 's' }}</span>
+              </div>
+            {% else %}
+              <div class="w-full max-w-[26px] h-[3px] rounded-full bg-white/[0.07]"></div>
+            {% endif %}
+            <span class="mt-2 text-[9px] text-slate-600 rotate-45 origin-left whitespace-nowrap">{{ day }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- by channel -->
+    <div class="card p-6">
+      <h2 class="font-display font-bold text-white mb-1">{{ t('ui','dash_by_channel') }}</h2>
+      <p class="text-xs text-slate-500 mb-5">Where your risk comes from</p>
+
+      {% set total = stats.total or 1 %}
+      <div class="space-y-4">
+        {% set rows = [('sms','SMS','emerald'),('qr','QR','amber'),('upi','UPI','violet')] %}
+        {% for key, label, colour in rows %}
+          {% set count = stats.channels[key] %}
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[13px] font-semibold text-slate-300">{{ label }}</span>
+              <span class="mono text-[11px] text-slate-500">{{ count }}</span>
+            </div>
+            <div class="attn-track">
+              <div class="attn-fill
+                {% if colour=='emerald' %}!bg-gradient-to-r !from-emerald-500 !to-emerald-300
+                {% elif colour=='amber' %}!bg-gradient-to-r !from-amber-500 !to-amber-300
+                {% else %}!bg-gradient-to-r !from-violet-500 !to-violet-300{% endif %}"
+                data-width="{{ (count / total * 100)|round|int }}"></div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+
+  <!-- recent -->
+  <section class="mt-5 card p-6">
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="font-display font-bold text-white">{{ t('ui','dash_recent') }}</h2>
+      {% if detections %}<a href="{{ url_for('main.history') }}" class="text-xs text-guard-300 hover:underline">View all →</a>{% endif %}
+    </div>
+
+    {% if detections %}
+      <div class="space-y-2">
+        {% for det in detections %}
+          {% include "partials/detection_row.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="py-12 text-center">
+        <div class="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl border border-white/10 bg-white/[0.02]">
+          <svg class="h-8 w-8 text-slate-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path d="M12 2 4 5.5v6.8c0 5.2 3.4 8.6 8 9.7 4.6-1.1 8-4.5 8-9.7V5.5L12 2Z"/>
+          </svg>
+        </div>
+        <p class="text-slate-400 mb-4">{{ t('ui','history_empty') }}</p>
+        <a href="{{ url_for('detect.sms') }}" class="btn-primary text-xs">{{ t('ui','history_empty_cta') }}</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

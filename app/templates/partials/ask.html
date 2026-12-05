@@ -1,0 +1,19 @@
+{# Ask-the-Guardian chat. Pass ask_id to scope questions to one check. #}
+<section class="card p-6 mt-5 no-print" data-chat data-endpoint="{{ url_for('ai.ask') }}" data-detection="{{ ask_id or '' }}">
+  <h3 class="font-display font-bold text-white mb-1">✨ {{ t('ui','ask_title') }}</h3>
+  {% if ai_enabled %}
+    <p class="field-hint mb-3">Powered by Google Gemini. Your question and the checked text are sent to Google with long numbers and codes masked. AI answers can be wrong, and they never change the risk score.</p>
+    <div class="space-y-2 mb-3" data-chat-log aria-live="polite"></div>
+    <div class="flex flex-wrap gap-1.5 mb-3">
+      {% for q in (['Why is this risky?', 'What should I do now?', 'How do I verify the sender?'] if ask_id else ['I got a call asking for my OTP. What do I do?', 'How do QR code scams work?', 'I paid a scammer. What now?']) %}
+        <button type="button" class="chip" data-chat-suggest>{{ q }}</button>
+      {% endfor %}
+    </div>
+    <form class="flex gap-2" data-chat-form>
+      <input class="field" name="question" maxlength="800" autocomplete="off" placeholder="{{ t('ui','ask_placeholder') }}" aria-label="{{ t('ui','ask_title') }}" required>
+      <button class="btn-primary" type="submit">{{ t('ui','ask_send') }}</button>
+    </form>
+  {% else %}
+    <p class="text-sm text-slate-400">The AI assistant is switched off on this server. Fraud scoring and explanations work fully without it.</p>
+  {% endif %}
+</section>
