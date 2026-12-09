@@ -13,8 +13,12 @@ PRODUCTION = os.environ.get("APP_ENV") == "production"
 
 def _database_url():
     url = os.environ.get("DATABASE_URL") or f"sqlite:///{BASE_DIR / 'instance' / 'trustshield.db'}"
-    # some hosts hand out the legacy postgres:// scheme
-    return url.replace("postgres://", "postgresql://", 1) if url.startswith("postgres://") else url
+    # Hosts hand out postgres:// or postgresql:// URLs. Name the driver we install
+    # (psycopg2): newer SQLAlchemy would otherwise pick psycopg 3 and fail to start.
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg2://" + url[len(prefix):]
+    return url
 
 
 def _local_secret():
@@ -34,7 +38,7 @@ class Config:
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
     GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-    GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-flash-latest"
+    GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-flash-lite-latest"
 
     ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "")
     ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")

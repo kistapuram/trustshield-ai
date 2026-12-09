@@ -20,3 +20,4 @@ home_render.html
 .vscode/
 data/*.csv
 data/*.zip
+.neon
