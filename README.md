@@ -1,5 +1,7 @@
 # TrustShield AI
 
+[![live demo](https://img.shields.io/badge/live%20demo-online-2ea44f?style=flat-square)](https://trustshield-ai-4bio.onrender.com) ![python](https://img.shields.io/badge/python-3.11-3776AB?style=flat-square&logo=python&logoColor=white) ![flask](https://img.shields.io/badge/flask-web%20app-000000?style=flat-square&logo=flask&logoColor=white) ![scikit--learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?style=flat-square&logo=scikitlearn&logoColor=white) ![languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20HI%20%C2%B7%20TE-0EA5E9?style=flat-square)
+
 **Live demo:** <https://trustshield-ai-4bio.onrender.com>
 
 *Hosted on a free plan: the first visit after a quiet spell can take up to a minute.*
@@ -14,6 +16,14 @@ It is **not a payment application**. It never moves money, never holds a balance
 account. The final decision always belongs to the user.
 
 ---
+
+## Screenshots
+
+<p align="center"><a href="https://trustshield-ai-4bio.onrender.com"><img src="docs/screenshots/01-home.png" alt="TrustShield AI home page" width="880"></a></p>
+
+<table>
+<tr><td width="50%" valign="top"><a href="docs/screenshots/02-sms-result.png"><img src="docs/screenshots/02-sms-result.png" alt="SMS check"></a><br><sub><b>SMS check</b>. A 0-100 fraud risk score with the reasons spelled out in plain language.</sub></td><td width="50%" valign="top"><a href="docs/screenshots/04-dashboard.png"><img src="docs/screenshots/04-dashboard.png" alt="Dashboard"></a><br><sub><b>Dashboard</b>. Checks, risk over time and recent results at a glance.</sub></td></tr>
+</table>
 
 ## Quick start
 
