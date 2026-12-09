@@ -1,5 +1,9 @@
 # TrustShield AI
 
+**Live demo:** <https://trustshield-ai-4bio.onrender.com>
+
+*Hosted on a free plan: the first visit after a quiet spell can take up to a minute.*
+
 **A multilingual intelligent digital guardian for preventing UPI, SMS and QR code fraud among digitally vulnerable users.**
 
 TrustShield AI is a security layer that sits *before* a payment. A user shows it a suspicious SMS, a QR code
